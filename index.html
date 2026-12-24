@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>猜数字 · 轻松玩一局</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 480px; margin: 40px auto; padding: 0 16px; text-align: center; }
+  input { font-size: 20px; width: 120px; padding: 8px; text-align: center; }
+  button { font-size: 18px; padding: 8px 20px; margin-left: 8px; cursor: pointer; }
+  #msg { font-size: 20px; min-height: 32px; }
+  #history { color: #666; }
+</style>
+</head>
+<body>
+<h1>猜数字</h1>
+<p>我想了一个 1 到 100 之间的数字，你来猜猜看。</p>
+<input id="guess" type="number" min="1" max="100" placeholder="1-100">
+<button id="btn">猜</button>
+<p id="msg"></p>
+<p id="history"></p>
+<button id="again" style="display:none">再来一局</button>
+<script>
+  let answer, count, history;
+  const msg = document.getElementById('msg');
+  const hist = document.getElementById('history');
+  const input = document.getElementById('guess');
+  const again = document.getElementById('again');
+  function start() {
+    answer = Math.floor(Math.random() * 100) + 1;
+    count = 0; history = [];
+    msg.textContent = ''; hist.textContent = '';
+    input.value = ''; again.style.display = 'none';
+    input.disabled = false; input.focus();
+  }
+  function guess() {
+    const v = Number(input.value);
+    if (!v || v < 1 || v > 100) { msg.textContent = '请输入 1 到 100 之间的数字。'; return; }
+    count++; history.push(v);
+    hist.textContent = '你猜过：' + history.join('、') + '（共 ' + count + ' 次）';
+    if (v === answer) {
+      msg.textContent = '猜对了！答案就是 ' + answer + '，你用了 ' + count + ' 次。';
+      input.disabled = true; again.style.display = 'inline-block';
+    } else {
+      msg.textContent = v < answer ? '小了，再大一点。' : '大了，再小一点。';
+    }
+    input.value = ''; input.focus();
+  }
+  document.getElementById('btn').addEventListener('click', guess);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') guess(); });
+  again.addEventListener('click', start);
+  start();
+</script>
+</body>
+</html>
